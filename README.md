@@ -76,15 +76,13 @@ python chat.py --ckpt <path-or-hf>
 
 The Hugging Face token is read from the `HF_TOKEN` environment variable. The RunPod and Kaggle tokens are read from `RUNPOD_API_KEY` and `KAGGLE_API_TOKEN`. None of them are ever written to files or logs.
 
-## Honest limitations
+##limitations
 
 This is a 200M model with a 1,024-token context:
 - It writes fluent text but states false facts with confidence.
 - It loses track of long conversations.
 - It invents personas when asked who it is.
 - It has had no safety tuning.
-
-Treat it as a toy model and a learning project, not an assistant.
 
 ## License
 
