@@ -74,8 +74,6 @@ python finetune.py --base <path-or-hf>
 python chat.py --ckpt <path-or-hf>
 ```
 
-The Hugging Face token is read from the `HF_TOKEN` environment variable. The RunPod and Kaggle tokens are read from `RUNPOD_API_KEY` and `KAGGLE_API_TOKEN`. None of them are ever written to files or logs.
-
 ##limitations
 
 This is a 200M model with a 1,024-token context:
