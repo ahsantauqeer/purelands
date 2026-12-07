@@ -11,7 +11,7 @@ I trained PureLands, a 201M-parameter language model, from scratch: no pretraine
 | HellaSwag acc_norm | **32.05%** | 29.75% |
 | HellaSwag acc | **29.70%** | 28.56% |
 
-It beats GPT-2 Small on HellaSwag after training on less than a quarter of the data, and it fit inside a budget I could cover with pocket money.
+It beats GPT-2 Small on HellaSwag after training on less than a quarter of the data, and it fit inside a budget I could cover with.
 
 ## What's here
 
