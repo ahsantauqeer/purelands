@@ -31,6 +31,8 @@ The model runs locally in your browser on your GPU (WebGPU) or your CPU. The `on
 
 HellaSwag is essentially unchanged, so chat tuning didn't damage what the model learned in pre-training.
 
+**Code and full write-up:** [github.com/ahsantauqeer/purelands](https://github.com/ahsantauqeer/purelands)
+
 ## Usage
 
 ```python

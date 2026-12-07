@@ -38,6 +38,8 @@ Both models were scored with the same code on the full HellaSwag validation set 
 
 This is a **base model**: it continues text and doesn't follow instructions. For a chat version, see [PureLands-200M-Chat](https://huggingface.co/ahsan1339/PureLands-200M-Chat).
 
+**Code and full write-up:** [github.com/ahsantauqeer/purelands](https://github.com/ahsantauqeer/purelands)
+
 ## Usage
 
 ```python

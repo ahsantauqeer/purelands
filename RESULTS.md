@@ -28,7 +28,7 @@ The base model was fine-tuned for 1 epoch on [smol-smoltalk](https://huggingface
 
 Both repos load with `AutoModelForCausalLM.from_pretrained(..., trust_remote_code=True)`. Their outputs match the training code exactly: the maximum logit difference is 0.
 
-- `ahsan1339/PureLands-200M`: the base model (private for now).
+- [ahsan1339/PureLands-200M](https://huggingface.co/ahsan1339/PureLands-200M): the base model, public.
 - [ahsan1339/PureLands-200M-Chat](https://huggingface.co/ahsan1339/PureLands-200M-Chat): the chat model, public. It includes a chat template and the `onnx/` browser builds.
 
 ## The model

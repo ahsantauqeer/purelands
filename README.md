@@ -36,7 +36,8 @@ It beats GPT-2 Small on HellaSwag after training on less than a quarter of the d
 
 ## Models
 
-- **Chat model, public:** [ahsan1339/PureLands-200M-Chat](https://huggingface.co/ahsan1339/PureLands-200M-Chat). It includes the transformers weights and the `onnx/` browser builds.
+- **Base model:** [ahsan1339/PureLands-200M](https://huggingface.co/ahsan1339/PureLands-200M). It's the from-scratch pre-trained model, which continues text rather than chatting.
+- **Chat model:** [ahsan1339/PureLands-200M-Chat](https://huggingface.co/ahsan1339/PureLands-200M-Chat). It includes the transformers weights and the `onnx/` browser builds.
 - **The chat Space:** [ahsan1339/purelands-chat](https://huggingface.co/spaces/ahsan1339/purelands-chat).
 
 ```python
