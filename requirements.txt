@@ -1,0 +1,25 @@
+# PureLands dependencies, pinned for reproducibility.
+#
+# Note on torch:
+#   - On a machine without CUDA, `pip install -r requirements.txt` gives the CPU build of torch.
+#     That is enough to run the tests.
+#   - On Kaggle and RunPod, torch comes preinstalled with the right CUDA build.
+#     scripts/runpod_setup.sh (Phase 4) checks the installed version and only
+#     reinstalls torch if it's too old, so we don't break the template's CUDA setup.
+torch==2.15.0
+numpy==2.5.5
+tiktoken==0.14.0
+datasets==5.2.0
+huggingface_hub==2.6.0
+tqdm==4.70.1
+
+# Tests
+pytest==9.2.0
+
+# Kaggle automation (scripts/kaggle_auto.py) and downloading the shards on the RunPod pod
+kaggle==2.2.5
+six
+
+# Optional (install yourself only if you want them):
+#   wandb      - live training dashboard; needs WANDB_API_KEY in your environment
+#   lm-eval    - extra benchmarks (ARC-Easy, PIQA) in Phase 5

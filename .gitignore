@@ -1,0 +1,35 @@
+# Secrets - never commit these
+.env
+.env.*
+*.token
+
+# Data and checkpoints (large; they live on Hugging Face instead)
+data/
+*.bin
+*.npy
+checkpoints/
+*.pt
+*.safetensors
+
+# Logs and run output
+logs/
+runs/
+wandb/
+*.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

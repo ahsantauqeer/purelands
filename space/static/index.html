@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PureLands Chat</title>
+<meta name="description" content="Chat with PureLands, a 200M-parameter language model trained from scratch.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23127a5c'/%3E%3Cpath d='M6 23l7-10 4 6 3-4 6 8z' fill='%23e9fff6'/%3E%3Ccircle cx='22' cy='10' r='2.6' fill='%23ffd479'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f7f5; --panel: #ffffff; --ink: #18201c; --muted: #66706b; --line: #e2e6e3;
+    --accent: #127a5c; --accent-ink: #ffffff; --accent-soft: #e3f3ec; --user: #127a5c; --user-ink: #ffffff;
+    --code: #f0f2f0; --danger: #b3261e; --shadow: 0 1px 2px rgba(16,24,20,.06), 0 6px 24px rgba(16,24,20,.06);
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1412; --panel: #161d1a; --ink: #e8eeea; --muted: #95a29b; --line: #26302c;
+      --accent: #3ccf9a; --accent-ink: #062218; --accent-soft: #15322a; --user: #1f6f55; --user-ink: #eafff6;
+      --code: #1d2622; --danger: #ff8a80; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 15.5px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--ink); display: flex; flex-direction: column;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+  header {
+    display: flex; align-items: center; gap: 12px; padding: 12px clamp(14px, 3vw, 28px);
+    border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 85%, transparent);
+    backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 5;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand svg { flex: none; }
+  .brand h1 { font-size: 17px; margin: 0; letter-spacing: -.01em; }
+  .brand p { margin: 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spacer { flex: 1; }
+  .icon-btn {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel);
+    padding: 7px 11px; border-radius: 10px; font-size: 13.5px;
+  }
+  .icon-btn:hover { border-color: var(--accent); }
+  .icon-btn svg { width: 16px; height: 16px; }
+
+  main { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+  .thread { max-width: 780px; margin: 0 auto; padding: 24px clamp(14px, 3vw, 24px) 40px; }
+
+  .empty { text-align: center; padding: 8vh 0 0; }
+  .empty h2 { font-size: clamp(22px, 3.4vw, 30px); margin: 14px 0 6px; letter-spacing: -.02em; }
+  .empty p { color: var(--muted); margin: 0 auto 26px; max-width: 520px; }
+  .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; text-align: left; }
+  .example {
+    border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 12px 14px;
+    box-shadow: var(--shadow); transition: transform .12s, border-color .12s;
+  }
+  .example:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .example b { display: block; font-size: 14px; }
+  .example span { color: var(--muted); font-size: 13px; }
+
+  .msg { display: flex; gap: 12px; margin: 18px 0; }
+  .msg.user { justify-content: flex-end; }
+  .avatar {
+    flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--accent-soft);
+    display: grid; place-items: center; margin-top: 2px;
+  }
+  .bubble { max-width: min(640px, 88%); }
+  .user .bubble {
+    background: var(--user); color: var(--user-ink); padding: 10px 14px; border-radius: var(--radius) var(--radius) 6px var(--radius);
+    white-space: pre-wrap; word-wrap: break-word;
+  }
+  .bot .bubble { padding-top: 2px; word-wrap: break-word; min-width: 0; }
+  .bot .bubble p { margin: 0 0 .7em; }
+  .bot .bubble p:last-child { margin-bottom: 0; }
+  .bot .bubble ol, .bot .bubble ul { margin: .2em 0 .8em; padding-left: 1.4em; }
+  .bot .bubble li { margin: .2em 0; }
+  .bot .bubble h3 { font-size: 1.02em; margin: .8em 0 .3em; }
+  .bot .bubble code { background: var(--code); padding: .1em .35em; border-radius: 5px; font-size: .92em; }
+  .bot .bubble pre { background: var(--code); padding: 12px 14px; border-radius: 10px; overflow-x: auto; }
+  .bot .bubble pre code { background: none; padding: 0; }
+  .meta { display: flex; gap: 10px; align-items: center; margin-top: 6px; color: var(--muted); font-size: 12.5px; min-height: 22px; }
+  .meta button { border: 0; background: none; padding: 2px 4px; color: var(--muted); border-radius: 6px; font-size: 12.5px; }
+  .meta button:hover { color: var(--ink); background: var(--code); }
+  .cursor::after { content: ""; display: inline-block; width: .55em; height: 1.05em; vertical-align: -0.18em; margin-left: 2px; background: var(--accent); border-radius: 2px; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .dots span { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--muted); animation: bob 1.1s infinite ease-in-out; }
+  .dots span:nth-child(2) { animation-delay: .15s; } .dots span:nth-child(3) { animation-delay: .3s; }
+  @keyframes bob { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-4px); opacity: 1; } }
+  .error { color: var(--danger); }
+
+  footer { padding: 10px clamp(14px, 3vw, 24px) calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
+  .composer {
+    max-width: 780px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 8px 8px 8px 14px; box-shadow: var(--shadow);
+  }
+  .composer:focus-within { border-color: var(--accent); }
+  textarea {
+    flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: var(--ink);
+    font: inherit; max-height: 200px; padding: 7px 0; line-height: 1.5;
+  }
+  .send {
+    flex: none; width: 38px; height: 38px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center; transition: opacity .12s;
+  }
+  .send:disabled { opacity: .35; cursor: default; }
+  .send svg { width: 18px; height: 18px; }
+  .note { max-width: 780px; margin: 8px auto 0; text-align: center; color: var(--muted); font-size: 12px; }
+
+  dialog {
+    border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--ink);
+    padding: 0; width: min(420px, 92vw); box-shadow: var(--shadow);
+  }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  .dlg { padding: 18px 20px 16px; }
+  .dlg h3 { margin: 0 0 4px; font-size: 17px; }
+  .dlg .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .field { margin: 14px 0; }
+  .field label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+  .field label output { font-weight: 500; color: var(--muted); }
+  .field small { color: var(--muted); font-size: 12.5px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .primary { background: var(--accent); color: var(--accent-ink); border: 0; padding: 8px 16px; border-radius: 10px; font-weight: 600; }
+  .about p { font-size: 14px; margin: .6em 0; }
+  .about a { color: var(--accent); }
+  @media (max-width: 560px) { .icon-btn .lbl { display: none; } .brand p { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M6 23l7-10 4 6 3-4 6 8z" fill="var(--accent-ink)"/><circle cx="22" cy="10" r="2.6" fill="#ffd479"/></svg>
+    <div><h1>PureLands</h1><p>200M-parameter model · trained from scratch</p></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="newBtn" title="Start a new chat">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">New chat</span>
+  </button>
+  <button class="icon-btn" id="setBtn" title="Settings" aria-label="Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="lbl">Settings</span>
+  </button>
+  <button class="icon-btn" id="aboutBtn" title="About this model" aria-label="About">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+  </button>
+</header>
+
+<main id="scroller"><div class="thread" id="thread"></div></main>
+
+<footer>
+  <form class="composer" id="form">
+    <textarea id="input" rows="1" placeholder="Message PureLands…" aria-label="Message" maxlength="4000"></textarea>
+    <button class="send" id="sendBtn" type="submit" aria-label="Send" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+  </form>
+  <div class="note">PureLands is a tiny model and often gets facts wrong. Don't rely on it.</div>
+</footer>
+
+<dialog id="settings">
+  <form method="dialog" class="dlg">
+    <h3>Settings</h3>
+    <p class="sub">How PureLands picks its words.</p>
+    <div class="field">
+      <label for="temp">Creativity <output id="tempOut"></output></label>
+      <input type="range" id="temp" min="0" max="1.2" step="0.05">
+      <small>Lower is more focused and repetitive; higher is more varied but more random.</small>
+    </div>
+    <div class="field">
+      <label for="maxTok">Max reply length <output id="maxOut"></output></label>
+      <input type="range" id="maxTok" min="64" max="512" step="32">
+      <small>In tokens (about ¾ of a word each).</small>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="icon-btn" id="resetSet">Reset</button>
+      <button class="primary">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="about">
+  <form method="dialog" class="dlg about">
+    <h3>About PureLands</h3>
+    <p>PureLands is a 201M-parameter language model <b>trained from scratch</b>:</p>
+    <ul>
+      <li>2.27B tokens of FineWeb-Edu on a single rented GPU for about $10.</li>
+      <li>Then fine-tuned on SmolTalk conversations.</li>
+    </ul>
+    <p>On HellaSwag it scores 32.2% (acc_norm), slightly ahead of GPT-2 small.</p>
+    <p>It's a small model:</p>
+    <ul>
+      <li>Expect confident mistakes and invented facts.</li>
+      <li>Long conversations get trimmed to its 1,024-token memory.</li>
+    </ul>
+    <p><a href="https://huggingface.co/ahsan1339/PureLands-200M-Chat" target="_blank" rel="noopener">Model card on Hugging Face ↗</a></p>
+    <div class="dlg-actions"><button class="primary">Close</button></div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const thread = $("thread"), scroller = $("scroller"), input = $("input"), sendBtn = $("sendBtn");
+  const DEFAULTS = { temperature: 0.7, max_tokens: 320 };
+  const EXAMPLES = [
+    ["Explain photosynthesis", "in simple words"],
+    ["Give me three tips", "for learning a new language"],
+    ["Write a short poem", "about the ocean at night"],
+    ["How do volcanoes form?", "a quick explanation"],
+  ];
+  let settings = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem("pl.settings") || "{}"));
+  let messages = JSON.parse(localStorage.getItem("pl.messages") || "[]");
+  let controller = null;
+
+  const SEND_ICON = sendBtn.innerHTML;
+  const STOP_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
+  const BOT_AVATAR = '<div class="avatar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 32 32"><path d="M6 23l7-10 4 6 3-4 6 8z" fill="var(--accent)"/><circle cx="22" cy="10" r="2.6" fill="#e0a92e"/></svg></div>';
+
+  function save() { localStorage.setItem("pl.messages", JSON.stringify(messages.slice(-40))); }
+
+  // --- tiny, safe markdown: escape first, then a few patterns ---
+  function esc(s) { return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function inline(s) {
+    return s.replace(/`([^`]+)`/g, "<code>$1</code>")
+            .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+            .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  }
+  function md(src) {
+    const parts = esc(src).split(/```/);
+    let html = "";
+    parts.forEach((part, i) => {
+      if (i % 2 === 1) { html += "<pre><code>" + part.replace(/^\w*\n/, "") + "</code></pre>"; return; }
+      const lines = part.split("\n");
+      let list = null, para = [];
+      const flushP = () => { if (para.length) { html += "<p>" + inline(para.join("<br>")) + "</p>"; para = []; } };
+      const flushL = () => { if (list) { html += `<${list.t}>` + list.items.map((x) => "<li>" + inline(x) + "</li>").join("") + `</${list.t}>`; list = null; } };
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+        let m;
+        if ((m = line.match(/^\s*(\d+)[.)]\s+(.*)/))) { flushP(); if (!list || list.t !== "ol") { flushL(); list = { t: "ol", items: [] }; } list.items.push(m[2]); }
+        else if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { flushP(); if (!list || list.t !== "ul") { flushL(); list = { t: "ul", items: [] }; } list.items.push(m[1]); }
+        else if ((m = line.match(/^#{1,4}\s+(.*)/))) { flushP(); flushL(); html += "<h3>" + inline(m[1]) + "</h3>"; }
+        else if (!line.trim()) { flushP(); flushL(); }
+        else { if (list) flushL(); para.push(line); }
+      }
+      flushP(); flushL();
+    });
+    return html;
+  }
+
+  function nearBottom() { return scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 120; }
+  function toBottom() { scroller.scrollTop = scroller.scrollHeight; }
+
+  function renderEmpty() {
+    thread.innerHTML = `<div class="empty">
+      <svg width="54" height="54" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent-soft)"/><path d="M6 23l7-10 4 6 3-4 6 8z" fill="var(--accent)"/><circle cx="22" cy="10" r="2.6" fill="#e0a92e"/></svg>
+      <h2>What would you like to talk about?</h2>
+      <p>PureLands is a small model trained from scratch. It's good at simple explanations, lists and short poems, and bad at facts and maths.</p>
+      <div class="examples">${EXAMPLES.map(([a, b], i) => `<button class="example" data-i="${i}"><b>${a}</b><span>${b}</span></button>`).join("")}</div></div>`;
+    thread.querySelectorAll(".example").forEach((el) => el.addEventListener("click", () => {
+      const [a, b] = EXAMPLES[+el.dataset.i]; send(`${a} ${b}`);
+    }));
+  }
+
+  function addMsg(role, text) {
+    if (thread.querySelector(".empty")) thread.innerHTML = "";
+    const row = document.createElement("div");
+    row.className = "msg " + (role === "user" ? "user" : "bot");
+    if (role === "user") {
+      row.innerHTML = '<div class="bubble"></div>';
+      row.querySelector(".bubble").textContent = text;
+    } else {
+      row.innerHTML = BOT_AVATAR + '<div class="bubble"><div class="content"></div><div class="meta"></div></div>';
+      row.querySelector(".content").innerHTML = md(text);
+      if (text) addCopy(row, () => text);
+    }
+    thread.appendChild(row);
+    return row;
+  }
+
+  function addCopy(row, getText) {
+    const meta = row.querySelector(".meta");
+    const b = document.createElement("button");
+    b.textContent = "Copy";
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(getText()); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); } catch {}
+    });
+    meta.prepend(b);
+  }
+
+  function renderAll() {
+    if (!messages.length) { renderEmpty(); return; }
+    thread.innerHTML = "";
+    messages.forEach((m) => addMsg(m.role, m.content));
+    toBottom();
+  }
+
+  function setBusy(on) {
+    sendBtn.innerHTML = on ? STOP_ICON : SEND_ICON;
+    sendBtn.setAttribute("aria-label", on ? "Stop" : "Send");
+    sendBtn.disabled = on ? false : !input.value.trim();
+  }
+
+  async function send(text) {
+    text = (text || "").trim();
+    if (!text || controller) return;
+    input.value = ""; autosize();
+    messages.push({ role: "user", content: text }); save();
+    addMsg("user", text);
+    const row = addMsg("assistant", "");
+    const content = row.querySelector(".content"), meta = row.querySelector(".meta");
+    content.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+    toBottom();
+
+    controller = new AbortController();
+    setBusy(true);
+    let reply = "", started = false, stats = null;
+    try {
+      const res = await fetch("api/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
+        body: JSON.stringify({ messages, temperature: settings.temperature, max_tokens: settings.max_tokens }),
+      });
+      if (!res.ok || !res.body) {
+        let msg = `Server error (${res.status})`;
+        try { const j = await res.json(); msg = j.detail || j.error || msg; } catch {}
+        throw new Error(msg);
+      }
+      const reader = res.body.getReader(), dec = new TextDecoder();
+      let buf = "", waitingShown = false;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf("\n\n")) >= 0) {
+          const block = buf.slice(0, idx); buf = buf.slice(idx + 2);
+          if (block.startsWith(": waiting") && !waitingShown) {
+            waitingShown = true;
+            meta.textContent = "Someone else is chatting. You're next in line…";
+            continue;
+          }
+          let ev = "message", data = "";
+          for (const l of block.split("\n")) {
+            if (l.startsWith("event:")) ev = l.slice(6).trim();
+            else if (l.startsWith("data:")) data += l.slice(5).trim();
+          }
+          if (!data) continue;
+          const obj = JSON.parse(data);
+          if (ev === "start") { meta.textContent = ""; }
+          else if (ev === "done") { stats = obj; }
+          else if (obj.t !== undefined) {
+            const stick = nearBottom();
+            if (!started) { started = true; content.classList.add("cursor"); }
+            reply += obj.t;
+            content.innerHTML = md(reply);
+            if (stick) toBottom();
+          }
+        }
+      }
+    } catch (e) {
+      if (e.name !== "AbortError") {
+        content.classList.remove("cursor");
+        content.innerHTML = `<p class="error">Couldn't get a reply: ${esc(e.message || String(e))}. Try again in a moment.</p>`;
+      }
+    } finally {
+      controller = null;
+      content.classList.remove("cursor");
+      if (reply.trim()) {
+        messages.push({ role: "assistant", content: reply.trim() }); save();
+        content.innerHTML = md(reply.trim());
+        meta.textContent = "";
+        addCopy(row, () => reply.trim());
+        if (stats && stats.seconds) {
+          const s = document.createElement("span"); s.textContent = `${stats.seconds}s`; meta.appendChild(s);
+        }
+      } else {
+        if (!content.querySelector(".error")) content.innerHTML = '<p class="error">No reply (stopped).</p>';
+        messages.pop(); save();               // drop the unanswered question so history stays clean
+      }
+      setBusy(false);
+      input.focus();
+    }
+  }
+
+  function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; sendBtn.disabled = !controller && !input.value.trim(); }
+  input.addEventListener("input", autosize);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); }
+  });
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); if (controller) controller.abort(); else send(input.value); });
+  $("newBtn").addEventListener("click", () => { if (controller) controller.abort(); messages = []; save(); renderEmpty(); input.focus(); });
+
+  // settings
+  const temp = $("temp"), maxTok = $("maxTok");
+  function syncSettings() {
+    temp.value = settings.temperature; maxTok.value = settings.max_tokens;
+    $("tempOut").textContent = (+settings.temperature).toFixed(2); $("maxOut").textContent = settings.max_tokens;
+  }
+  temp.addEventListener("input", () => { settings.temperature = +temp.value; syncSettings(); localStorage.setItem("pl.settings", JSON.stringify(settings)); });
+  maxTok.addEventListener("input", () => { settings.max_tokens = +maxTok.value; syncSettings(); localStorage.setItem("pl.settings", JSON.stringify(settings)); });
+  $("resetSet").addEventListener("click", () => { settings = Object.assign({}, DEFAULTS); syncSettings(); localStorage.setItem("pl.settings", JSON.stringify(settings)); });
+  $("setBtn").addEventListener("click", () => { syncSettings(); $("settings").showModal(); });
+  $("aboutBtn").addEventListener("click", () => $("about").showModal());
+
+  renderAll();
+  input.focus();
+})();
+</script>
+</body>
+</html>

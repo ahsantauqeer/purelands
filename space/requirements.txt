@@ -1,0 +1,6 @@
+fastapi>=0.115
+uvicorn>=0.30
+tiktoken>=0.8
+safetensors>=0.4
+huggingface_hub>=0.25
+numpy
